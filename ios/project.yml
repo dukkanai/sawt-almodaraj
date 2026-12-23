@@ -1,0 +1,19 @@
+name: SawtAlModaraj
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  SawtAlModaraj:
+    type: application
+    platform: iOS
+    sources:
+      - SawtAlModaraj
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sawtalmodaraj.prototype
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "صوت المدرّج"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"

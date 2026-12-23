@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { makeRooms } from './room.mjs';
+test('two users: enrol, seal, reveal, settle, retry and restore',()=>{
+ let clock=10_000, backup, app=makeRooms({now:()=>clock,persist:r=>{backup=structuredClone(r);}});
+ const a=app.create('علي'), code=a.room.code, b=app.join(code,'سامي');
+ assert.throws(()=>app.start(code,b.token),/host_only/);
+ assert.throws(()=>app.get(code,'wrong'),/room_not_found/);
+ app.start(code,a.token);
+ app.pick(code,a.token,'attack');
+ assert.equal(app.get(code,b.token).players[0].choice,null);
+ assert.equal(app.get(code,b.token).answer,null);
+ assert.equal(app.pick(code,a.token,'attack').answered,1);
+ assert.throws(()=>app.pick(code,a.token,'defence'),/already_answered/);
+ app.pick(code,b.token,'midfield');
+ clock+=45000;
+ assert.equal(app.get(code,a.token).phase,'revealed');
+ assert.equal(app.get(code,b.token).players[0].choice,'attack');
+ assert.equal(app.get(code,b.token).players[0].points,null);
+ clock+=12000;
+ app=makeRooms({now:()=>clock,rooms:backup});
+ const finished=app.get(code,b.token);
+ assert.equal(finished.answer,'attack');
+ assert.deepEqual(finished.players.map(p=>p.points),[1,0]);
+ assert.deepEqual(finished.players,app.get(code,a.token).players);
+ assert.ok(!JSON.stringify(finished).includes(a.token));
+});
+test('limit, start guard, no late vote',()=>{
+ let clock=100; const a=makeRooms({now:()=>clock});
+ const r=a.create('مضيف'); const code=r.room.code;
+ assert.throws(()=>a.start(code,r.token),/invite_first/);
+ const others=Array.from({length:9},(_,i)=>a.join(code,'ضيف '+i));
+ assert.throws(()=>a.join(code,'ضيوف'),/room_full/);
+ a.start(code,r.token);clock+=45000;
+ assert.throws(()=>a.pick(code,others[0].token,'attack'),/closed/);
+});

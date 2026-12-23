@@ -1,0 +1,10 @@
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+DerivedData/
+*.xcodeproj/
+.build/
+node_modules/
+room-state*.json*
